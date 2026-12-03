@@ -31,8 +31,16 @@ type Layout = {
 }
 
 type WorkflowView = { id: string; label: string }
+type AuthUser = {
+  email?: string
+  user_id?: string
+  display_name?: string
+  role?: string
+  ns?: string | string[]
+}
+type RequestError = Error & { status?: number }
 
-const API_ROOT = import.meta.env.VITE_KOGWISTAR_API_ROOT || 'http://127.0.0.1:28110'
+const API_ROOT = import.meta.env.VITE_KOGWISTAR_API_ROOT || ''
 const layoutKey = (workflowId: string) => `kogwistar.workflow.layout.${workflowId}`
 
 function readLayout(workflowId: string): Layout | null {
@@ -62,7 +70,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   })
   const body = await response.json().catch(() => ({}))
   if (!response.ok) {
-    throw new Error(body.detail || (response.status === 401 ? 'Sign in required' : `Request failed (${response.status})`))
+    const error = new Error(
+      body.detail || (response.status === 401 ? 'Sign in required' : `Request failed (${response.status})`),
+    ) as RequestError
+    error.status = response.status
+    throw error
   }
   return body as T
 }
@@ -119,10 +131,18 @@ function Studio() {
   const [message, setMessage] = useState('Ready for a workflow')
   const [instance, setInstance] = useState<ReactFlowInstance<WorkflowNode, Edge> | null>(null)
   const [authReady, setAuthReady] = useState(false)
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null)
   const [runId, setRunId] = useState('')
   const [loadedWorkflowId, setLoadedWorkflowId] = useState<string | null>(null)
   const [viewStack, setViewStack] = useState<WorkflowView[]>([{ id: workflowId, label: workflowId }])
   const activeWorkflowId = viewStack[viewStack.length - 1]?.id || workflowId
+  const authRoleBadge = authUser?.role ? <span className="auth-role">{authUser.role}</span> : null
+
+  const clearAuthentication = useCallback(() => {
+    sessionStorage.removeItem('kogwistar_access_token')
+    setAuthUser(null)
+    setDesignerId('designer-local')
+  }, [])
 
   const load = useCallback(async () => {
     try {
@@ -152,6 +172,7 @@ function Studio() {
       setLoadedWorkflowId(activeWorkflowId)
       setMessage(history.can_undo || history.can_redo ? 'Design loaded · history available' : 'Design loaded')
     } catch (error) {
+      if ((error as RequestError).status === 401) clearAuthentication()
       setMessage(error instanceof Error ? error.message : 'Unable to load workflow')
     }
   }, [activeWorkflowId, runId])
@@ -162,9 +183,14 @@ function Studio() {
       sessionStorage.setItem('kogwistar_access_token', token)
       window.history.replaceState({}, document.title, window.location.pathname)
     }
-    request<{ email?: string; user_id?: string }>('/api/auth/me')
-      .then(me => setDesignerId(me.email || me.user_id || 'designer-local'))
-      .catch(() => undefined)
+    request<AuthUser>('/api/auth/me')
+      .then(me => {
+        setAuthUser(me)
+        setDesignerId(me.email || me.user_id || 'designer-local')
+      })
+      .catch(error => {
+        if ((error as RequestError).status === 401) clearAuthentication()
+      })
       .finally(() => setAuthReady(true))
   }, [])
   useEffect(() => { load() }, [load])
@@ -187,6 +213,7 @@ function Studio() {
       setMessage(method === 'DELETE' ? 'Mutation committed' : `Saved at v${result.version ?? '?'}`)
       await load()
     } catch (error) {
+      if ((error as RequestError).status === 401) clearAuthentication()
       setMessage(error instanceof Error ? error.message : 'Mutation failed')
     }
   }
@@ -216,6 +243,14 @@ function Studio() {
   const onNodeDragStop = useCallback((_: unknown, node: WorkflowNode) => {
     saveLayout(nodes.map(current => current.id === node.id ? { ...current, position: node.position } : current))
   }, [nodes, saveLayout])
+  const signOut = useCallback(async () => {
+    try {
+      await request('/api/auth/logout', { method: 'POST', body: JSON.stringify({}) })
+    } catch {
+      sessionStorage.removeItem('kogwistar_access_token')
+    }
+    clearAuthentication()
+  }, [clearAuthentication])
   const saveNode = (node: WorkflowNode) => {
     let metadata: Record<string, unknown>
     try { metadata = JSON.parse((document.getElementById('node-meta') as HTMLTextAreaElement).value || '{}') } catch { setMessage('Metadata must be valid JSON'); return }
@@ -251,7 +286,7 @@ function Studio() {
   }
 
   return <main className="shell">
-    <header><div><div className="eyebrow">Kogwistar / graph-native design</div><h1>Workflow Studio</h1><p className="lede">Compose ordinary nodes, route with predicates, and keep reversible design history close to the graph.</p></div><div className="status"><span className="status-dot" />{message}<a href={`${API_ROOT}/api/auth/login?return_to=${encodeURIComponent(window.location.href)}`}>Sign in</a></div></header>
+    <header><div><div className="eyebrow">Kogwistar / graph-native design</div><h1>Workflow Studio</h1><p className="lede">Compose ordinary nodes, route with predicates, and keep reversible design history close to the graph.</p></div><div className="status"><span className="status-dot" />{message}{authUser ? <><span className="auth-identity">Signed in as {authUser.email || authUser.user_id || 'unknown'}{authRoleBadge}</span><button className="sign-out" onClick={signOut}>Sign out</button></> : authReady ? <a href={`${API_ROOT}/api/auth/login?return_to=${encodeURIComponent(window.location.href)}`}>Sign in</a> : <span>Checking sign-in</span>}</div></header>
     <section className="toolbar"><input aria-label="Workflow ID" value={workflowId} onChange={event => { setWorkflowId(event.target.value); setLoadedWorkflowId(null); setViewStack([{ id: event.target.value, label: event.target.value }]) }} /><input aria-label="Run ID" placeholder="Optional run for selected routes" value={runId} onChange={event => setRunId(event.target.value)} /><input aria-label="Designer ID" value={designerId} onChange={event => setDesignerId(event.target.value)} /><button className="primary" onClick={load}>Load design</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/nodes`, { designer_id: designerId, label: 'New step', op: String(catalog.find(op => op.op === 'llm_call')?.op || catalog[0]?.op || 'noop'), metadata: {} })}>+ Node</button><button onClick={() => instance?.fitView({ padding: .2 })}>Fit</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/undo`, { designer_id: designerId })}>Undo</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/redo`, { designer_id: designerId })}>Redo</button></section>
     <nav className="breadcrumbs" aria-label="Workflow breadcrumbs">{viewStack.map((view, index) => <span key={view.id}>{index > 0 && <span className="crumb-separator">›</span>}<button className={index === viewStack.length - 1 ? 'current' : ''} onClick={() => { setViewStack(stack => stack.slice(0, index + 1)); setSelected(null) }}>{view.label}</button></span>)}</nav>
     <section className="workspace"><div className="canvas card"><ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onNodeClick={(_, node) => setSelected({ type: 'node', id: node.id })} onEdgeClick={(_, edge) => setSelected({ type: 'edge', id: edge.id })} onPaneClick={() => setSelected(null)} onNodeDragStop={onNodeDragStop} onMoveEnd={() => saveLayout()} onInit={flow => { setInstance(flow); const saved = readLayout(activeWorkflowId); if (saved?.viewport) flow.setViewport(saved.viewport) }} fitView={false}><Background color="#c8d8cf" gap={24} /><Controls /><MiniMap nodeColor={node => { const metadata = (node.data as NodeData | undefined)?.metadata; return metadata?.wf_terminal ? '#efbd59' : metadata?.wf_start ? '#b7e4cc' : '#fff' }} /></ReactFlow><div className="canvas-note">scroll zoom · drag canvas to pan · drag nodes to save layout</div></div>

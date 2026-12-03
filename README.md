@@ -13,16 +13,17 @@ npm install
 npm run dev
 ```
 
-The client expects Kogwistar at `http://127.0.0.1:28110`. Override it with:
+By default, the Vite dev server proxies `/api/**` and `/auth/**` to
+`http://127.0.0.1:28110`. Point the proxy at another local core server with:
 
 ```powershell
-$env:VITE_KOGWISTAR_API_ROOT = 'http://127.0.0.1:28110'
+$env:KOGWISTAR_PROXY_TARGET = 'http://127.0.0.1:28110'
 npm run dev
 ```
 
-Use the Vite default URL `http://localhost:5173/` when using Kogwistar's
-default CORS configuration. If you serve this app from another origin, add
-that exact origin to the backend `ALLOWED_ORIGINS` setting.
+For a separate-origin deployment, set `VITE_KOGWISTAR_API_ROOT` to the backend
+root instead. In that case, add the Studio origin to the backend
+`ALLOWED_ORIGINS` setting.
 
 Production checks:
 
