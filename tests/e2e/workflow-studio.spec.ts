@@ -82,6 +82,7 @@ test('loads graph, edits selection, persists layout, and restores viewport', asy
   await page.getByRole('button', { name: 'zoom in' }).click()
   await page.getByRole('button', { name: 'zoom out' }).click()
   await page.getByRole('button', { name: 'fit view' }).click()
+  await page.waitForTimeout(100)
   const savedAfterViewportChange = await page.evaluate(() => localStorage.getItem('kogwistar.workflow.layout.demo.goal-loop'))
   await page.reload()
   await expect(page.locator('.react-flow__node')).toHaveCount(3)
