@@ -28,3 +28,8 @@ h1 { font-size:clamp(30px,4vw,52px); line-height:1; letter-spacing:-.06em; margi
 .auth-identity { display:inline-flex; align-items:center; gap:6px }
 .auth-role { padding:2px 5px; border-radius:99px; background:#f1f5ef; color:#52645c; font-size:10px }
 .status button.sign-out { padding:4px 8px; border-radius:99px; font-size:12px; font-weight:700 }
+.toolbar select { min-width:190px; border:1px solid var(--line); background:#f9fbf7; color:var(--ink); padding:11px 13px; border-radius:12px; outline:none }
+.turn-content { padding:13px; border:1px solid var(--line); border-radius:12px; background:#fff; line-height:1.6; overflow-wrap:anywhere; white-space:pre-wrap }
+.conversation-user { background:#f2faf5 }
+.conversation-assistant { background:#fffdf3 }
+.conversation-system { background:#f5f7fb }

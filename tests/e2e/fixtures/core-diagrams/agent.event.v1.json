@@ -1,0 +1,630 @@
+{
+  "current_version": 1,
+  "nodes": [
+    {
+      "id": "wf:agent.event.v1:start",
+      "label": "Start event run",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.start",
+        "wf_start": true,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0,
+        "wf_mode": "event",
+        "wf_agent_contract_version": "v1"
+      },
+      "x": 120,
+      "y": 100
+    },
+    {
+      "id": "wf:agent.event.v1:prepare",
+      "label": "Build model context",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.prepare",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 100
+    },
+    {
+      "id": "wf:agent.event.v1:control",
+      "label": "Receive queued user control at safe boundary",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.control",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "wf_control_point": true,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 560,
+      "y": 100
+    },
+    {
+      "id": "wf:agent.event.v1:control-ack",
+      "label": "Checkpoint and acknowledge applied control",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.control_ack",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 780,
+      "y": 100
+    },
+    {
+      "id": "wf:agent.event.v1:request",
+      "label": "Start or continue provider response",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.request",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 250
+    },
+    {
+      "id": "wf:agent.event.v1:receive",
+      "label": "Receive one durable semantic event",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.receive",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 250
+    },
+    {
+      "id": "wf:agent.event.v1:hook",
+      "label": "Run bounded advisory hook",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.hook",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 560,
+      "y": 250
+    },
+    {
+      "id": "wf:agent.event.v1:tool",
+      "label": "Authorize and execute completed tool calls",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.tool",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 780,
+      "y": 250
+    },
+    {
+      "id": "wf:agent.event.v1:ack",
+      "label": "Acknowledge handled durable event",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.ack",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 400
+    },
+    {
+      "id": "wf:agent.event.v1:finalize",
+      "label": "Validate and append assistant turn",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.finalize",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 400
+    },
+    {
+      "id": "wf:agent.event.v1:fail",
+      "label": "Record failed or cancelled outcome",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.fail",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 560,
+      "y": 400
+    },
+    {
+      "id": "wf:agent.event.v1:done",
+      "label": "Complete event run",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.done",
+        "wf_start": false,
+        "wf_terminal": true,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 780,
+      "y": 400
+    },
+    {
+      "id": "wf:agent.event.v1:failed-terminal",
+      "label": "Finish failed event run",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.event.v1",
+        "wf_op": "agent.event.failed_terminal",
+        "wf_start": false,
+        "wf_terminal": true,
+        "wf_version": "v1",
+        "wf_cacheable": false,
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 550
+    }
+  ],
+  "edges": [
+    {
+      "id": "wf:agent.event.v1:start->wf:agent.event.v1:prepare",
+      "source_ids": [
+        "wf:agent.event.v1:start"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:prepare"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:prepare->wf:agent.event.v1:control",
+      "source_ids": [
+        "wf:agent.event.v1:prepare"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:control"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:control->wf:agent.event.v1:control-ack",
+      "source_ids": [
+        "wf:agent.event.v1:control"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:control-ack"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:control-ack->wf:agent.event.v1:request",
+      "source_ids": [
+        "wf:agent.event.v1:control-ack"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:request"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:request->wf:agent.event.v1:receive",
+      "source_ids": [
+        "wf:agent.event.v1:request"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:receive"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:receive->wf:agent.event.v1:hook",
+      "source_ids": [
+        "wf:agent.event.v1:receive"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:hook"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_is_advisory",
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:hook->wf:agent.event.v1:ack",
+      "source_ids": [
+        "wf:agent.event.v1:hook"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:receive->wf:agent.event.v1:tool",
+      "source_ids": [
+        "wf:agent.event.v1:receive"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:tool"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_is_tool_call",
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:tool->wf:agent.event.v1:ack",
+      "source_ids": [
+        "wf:agent.event.v1:tool"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:receive->wf:agent.event.v1:finalize",
+      "source_ids": [
+        "wf:agent.event.v1:receive"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:finalize"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_is_response_complete",
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:finalize->wf:agent.event.v1:ack",
+      "source_ids": [
+        "wf:agent.event.v1:finalize"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:receive->wf:agent.event.v1:fail",
+      "source_ids": [
+        "wf:agent.event.v1:receive"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:fail"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_is_response_failed",
+        "wf_priority": 101,
+        "wf_is_default": false,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:fail->wf:agent.event.v1:ack",
+      "source_ids": [
+        "wf:agent.event.v1:fail"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:receive->wf:agent.event.v1:ack",
+      "source_ids": [
+        "wf:agent.event.v1:receive"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_requires_no_action",
+        "wf_priority": 102,
+        "wf_is_default": false,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:ack->wf:agent.event.v1:receive",
+      "source_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:receive"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_stream_has_more",
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:ack->wf:agent.event.v1:prepare",
+      "source_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:prepare"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_turn_requires_model_resume",
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:ack->wf:agent.event.v1:done",
+      "source_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:done"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_run_succeeded",
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.event.v1:ack->wf:agent.event.v1:failed-terminal",
+      "source_ids": [
+        "wf:agent.event.v1:ack"
+      ],
+      "target_ids": [
+        "wf:agent.event.v1:failed-terminal"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.event.v1",
+        "wf_predicate": "event_run_failed",
+        "wf_priority": 103,
+        "wf_is_default": false,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    }
+  ]
+}

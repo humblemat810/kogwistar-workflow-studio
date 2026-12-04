@@ -75,7 +75,7 @@ test('loads graph, edits selection, persists layout, and restores viewport', asy
 
   const node = page.locator('.react-flow__node').first()
   await node.dragTo(page.locator('.react-flow__pane'), { targetPosition: { x: 520, y: 260 } })
-  const saved = await page.evaluate(() => localStorage.getItem('kogwistar.workflow.layout.demo.goal-loop'))
+  const saved = await page.evaluate(() => localStorage.getItem('kogwistar.workflow.layout.designer@example.test.demo.goal-loop'))
   expect(saved).toContain('observe')
   expect(saved).toContain('viewport')
 

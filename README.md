@@ -56,11 +56,14 @@ The app uses these existing endpoints:
 | Add or edit edge | `POST /api/workflow/design/{id}/edges` |
 | Delete node or edge | `DELETE /api/workflow/design/{id}/nodes/{node}` or `/edges/{edge}` |
 | Undo / redo | `POST /api/workflow/design/{id}/undo` or `/redo` |
+| List user conversations | `GET /api/conversations` |
+| Read conversation transcript | `GET /api/conversations/{id}/turns` |
 
-XYFlow node positions are editor presentation state. They are stored in
-browser `localStorage` by workflow ID and never become workflow execution
-truth. Node labels, resolver operations, start/terminal flags, metadata, edge
-predicates, and graph history remain Kogwistar data.
+XYFlow node positions are editor presentation state. They are stored in browser
+`localStorage` by effective user and workflow ID, or effective user and
+conversation ID, and never become workflow execution truth. Node labels,
+resolver operations, start/terminal flags, metadata, edge predicates, and graph
+history remain Kogwistar data.
 
 ## Nested workflows and run routes
 
@@ -80,6 +83,24 @@ All design edges remain visible regardless: edge predicates describe possible
 routing, while `edge_selected` events would be execution evidence, not a
 prediction for other predicate results.
 
+## Conversation viewer
+
+The same XYFlow canvas can render a signed-in user's conversation transcript in
+read-only mode. Studio first reads `/api/conversations`, which is scoped to the
+effective user by Kogwistar, and then renders the selected conversation's
+`/turns` response. The viewer shows turn roles, indices, and content while
+keeping graph semantics and mutations unavailable.
+
+The current transcript endpoint returns an ordered turn list, so the viewer
+renders a chronological chain. It does not infer or invent branching, tool-call,
+knowledge-reference, or causal conversation edges. Rendering those would require
+an explicit graph projection contract from Kogwistar rather than client-side
+guessing.
+
+User-defined node placements and viewport positions are browser-local,
+identity-scoped by workflow and conversation, and never become execution truth.
+This is presentation preference data, not authorization or application state.
+
 ## Authentication and authorization
 
 Sign in uses Kogwistar's existing `/api/auth/login` flow. A returned token is
@@ -94,6 +115,12 @@ guard used by the run-detail and design endpoints. Do not rely on this route
 for confidential workflow provenance until the core endpoint enforces that
 authorization. This also needs a real-backend test when the response contract
 is aligned with Studio.
+
+Another server-side gap: the transcript read applies role and namespace checks
+but does not verify that the selected conversation belongs to the effective
+user. Studio only selects IDs from the user-scoped conversation list, but
+backend callers can request other IDs. Treat per-conversation ownership
+enforcement as required before exposing transcripts more broadly.
 
 ## Design semantics
 

@@ -1,0 +1,266 @@
+{
+  "current_version": 1,
+  "nodes": [
+    {
+      "id": "wf:dream.maintenance.v1:start",
+      "label": "Dream Start",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_op": "dream_start",
+        "wf_start": true,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 100
+    },
+    {
+      "id": "wf:dream.maintenance.v1:select",
+      "label": "Select Signals",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_op": "dream_select_signals",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 100
+    },
+    {
+      "id": "wf:dream.maintenance.v1:build",
+      "label": "Build Proposals",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_op": "dream_build_proposals",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 560,
+      "y": 100
+    },
+    {
+      "id": "wf:dream.maintenance.v1:reason",
+      "label": "Persist Reasoning",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_op": "dream_persist_reasoning",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 780,
+      "y": 100
+    },
+    {
+      "id": "wf:dream.maintenance.v1:proposal",
+      "label": "Persist Proposals",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_op": "dream_persist_proposals",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 250
+    },
+    {
+      "id": "wf:dream.maintenance.v1:evaluate",
+      "label": "Evaluate Proposals",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_op": "dream_evaluate_proposals",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 250
+    },
+    {
+      "id": "wf:dream.maintenance.v1:end",
+      "label": "Dream End",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_op": "dream_end",
+        "wf_start": false,
+        "wf_terminal": true,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 560,
+      "y": 250
+    }
+  ],
+  "edges": [
+    {
+      "id": "wf:dream.maintenance.v1:e:start->select",
+      "source_ids": [
+        "wf:dream.maintenance.v1:start"
+      ],
+      "target_ids": [
+        "wf:dream.maintenance.v1:select"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:dream.maintenance.v1:e:select->build",
+      "source_ids": [
+        "wf:dream.maintenance.v1:select"
+      ],
+      "target_ids": [
+        "wf:dream.maintenance.v1:build"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:dream.maintenance.v1:e:build->reason",
+      "source_ids": [
+        "wf:dream.maintenance.v1:build"
+      ],
+      "target_ids": [
+        "wf:dream.maintenance.v1:reason"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:dream.maintenance.v1:e:reason->proposal",
+      "source_ids": [
+        "wf:dream.maintenance.v1:reason"
+      ],
+      "target_ids": [
+        "wf:dream.maintenance.v1:proposal"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:dream.maintenance.v1:e:proposal->evaluate",
+      "source_ids": [
+        "wf:dream.maintenance.v1:proposal"
+      ],
+      "target_ids": [
+        "wf:dream.maintenance.v1:evaluate"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:dream.maintenance.v1:e:evaluate->end",
+      "source_ids": [
+        "wf:dream.maintenance.v1:evaluate"
+      ],
+      "target_ids": [
+        "wf:dream.maintenance.v1:end"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "dream.maintenance.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    }
+  ]
+}

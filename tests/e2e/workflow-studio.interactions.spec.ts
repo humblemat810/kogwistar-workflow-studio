@@ -79,7 +79,7 @@ test('drags nodes and preserves their layout at desktop and mobile scales', asyn
     expect(Math.abs(after!.y - before!.y)).toBeGreaterThan(20)
 
     const saved = await page.evaluate(
-      () => localStorage.getItem('kogwistar.workflow.layout.demo.goal-loop'),
+    () => localStorage.getItem('kogwistar.workflow.layout.designer@example.test.demo.goal-loop'),
     )
     expect(saved).toContain('"observe"')
     expect(saved).toContain('"viewport"')

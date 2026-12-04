@@ -31,6 +31,9 @@ type Layout = {
 }
 
 type WorkflowView = { id: string; label: string }
+type ConversationSummary = { id?: string; status?: string; turn_count?: number }
+type ConversationTurn = { node_id?: string; turn_index?: number; role?: string; content?: string; entity_type?: string }
+type CanvasMode = 'design' | 'conversation'
 type AuthUser = {
   email?: string
   user_id?: string
@@ -41,11 +44,12 @@ type AuthUser = {
 type RequestError = Error & { status?: number }
 
 const API_ROOT = import.meta.env.VITE_KOGWISTAR_API_ROOT || ''
-const layoutKey = (workflowId: string) => `kogwistar.workflow.layout.${workflowId}`
+const viewerScope = (authUser: AuthUser | null) => authUser?.email || authUser?.user_id || 'anonymous'
+const layoutKey = (prefix: 'workflow' | 'conversation', id: string, authUser: AuthUser | null) => `kogwistar.${prefix}.layout.${viewerScope(authUser)}.${id}`
 
-function readLayout(workflowId: string): Layout | null {
+function readLayout(key: string): Layout | null {
   try {
-    const raw = localStorage.getItem(layoutKey(workflowId))
+    const raw = localStorage.getItem(key)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Layout
     return parsed && typeof parsed.nodes === 'object' ? parsed : null
@@ -105,7 +109,7 @@ function normalizeGraph(graph: ApiGraph, layout: Layout | null, selectedEdgeIds 
     const defaultLabel = Boolean(metadata.wf_is_default) ? 'default' : ''
     const priority = metadata.wf_priority == null ? '' : `p${String(metadata.wf_priority)}`
     const multiplicity = metadata.wf_multiplicity ? String(metadata.wf_multiplicity) : ''
-    const labels = [predicate, defaultLabel, priority, multiplicity].filter(Boolean)
+    const labels = predicate ? [predicate, priority, multiplicity] : defaultLabel ? ['default'] : []
     const selfLoop = source === target
     return {
       id: String(raw.id || `edge-${index}`),
@@ -118,6 +122,41 @@ function normalizeGraph(graph: ApiGraph, layout: Layout | null, selectedEdgeIds 
       data: { metadata, parallelIndex, selfLoop },
     }
   }).filter(edge => edge.source && edge.target)
+  return { nodes, edges }
+}
+
+function normalizeConversation(turns: ConversationTurn[], layout: Layout | null): { nodes: WorkflowNode[]; edges: Edge[] } {
+  const ordered = [...turns]
+    .filter(turn => turn.node_id || turn.content)
+    .sort((left, right) => Number(left.turn_index ?? Number.MAX_SAFE_INTEGER) - Number(right.turn_index ?? Number.MAX_SAFE_INTEGER))
+  const nodes = ordered.map((turn, index) => {
+    const id = String(turn.node_id || `conversation-turn-${index}`)
+    const saved = layout?.nodes?.[id]
+    const role = String(turn.role || 'conversation')
+    return {
+      id,
+      type: 'default',
+      className: role === 'user' ? 'conversation-user' : role === 'assistant' ? 'conversation-assistant' : 'conversation-system',
+      position: saved || { x: 100 + (index % 3) * 280, y: 100 + Math.floor(index / 3) * 180 },
+      data: {
+        label: `${role} ${Number(turn.turn_index ?? index)}`,
+        metadata: {
+          conversation_node: true,
+          entity_type: turn.entity_type || 'conversation_turn',
+          role,
+          turn_index: turn.turn_index ?? index,
+          content: String(turn.content || ''),
+        },
+      },
+    }
+  })
+  const edges = ordered.slice(1).map((turn, index) => ({
+    id: `conversation-turn-${index + 1}`,
+    source: String(ordered[index].node_id || `conversation-turn-${index}`),
+    target: String(turn.node_id || `conversation-turn-${index + 1}`),
+    type: 'smoothstep',
+    style: { stroke: '#91a79c', strokeWidth: 2 },
+  }))
   return { nodes, edges }
 }
 
@@ -135,6 +174,10 @@ function Studio() {
   const [runId, setRunId] = useState('')
   const [loadedWorkflowId, setLoadedWorkflowId] = useState<string | null>(null)
   const [viewStack, setViewStack] = useState<WorkflowView[]>([{ id: workflowId, label: workflowId }])
+  const [canvasMode, setCanvasMode] = useState<CanvasMode>('design')
+  const [conversations, setConversations] = useState<ConversationSummary[]>([])
+  const [conversationId, setConversationId] = useState('')
+  const [loadedConversationId, setLoadedConversationId] = useState<string | null>(null)
   const activeWorkflowId = viewStack[viewStack.length - 1]?.id || workflowId
   const authRoleBadge = authUser?.role ? <span className="auth-role">{authUser.role}</span> : null
 
@@ -147,7 +190,7 @@ function Studio() {
   const load = useCallback(async () => {
     try {
       setMessage('Loading workflow...')
-      const saved = readLayout(activeWorkflowId)
+      const saved = readLayout(layoutKey('workflow', activeWorkflowId, authUser))
       const [graph, ops, history] = await Promise.all([
         request<ApiGraph>(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/graph`),
         request<Array<Record<string, unknown>>>('/api/workflow/catalog/ops'),
@@ -175,7 +218,25 @@ function Studio() {
       if ((error as RequestError).status === 401) clearAuthentication()
       setMessage(error instanceof Error ? error.message : 'Unable to load workflow')
     }
-  }, [activeWorkflowId, runId])
+  }, [activeWorkflowId, runId, authUser])
+
+  const loadConversation = useCallback(async () => {
+    if (!conversationId) return
+    try {
+      setMessage('Loading conversation...')
+      const saved = readLayout(layoutKey('conversation', conversationId, authUser))
+      const response = await request<{ turns?: ConversationTurn[] }>(`/api/conversations/${encodeURIComponent(conversationId)}/turns`)
+      const normalized = normalizeConversation(response.turns || [], saved)
+      setNodes(normalized.nodes)
+      setEdges(normalized.edges)
+      setSelected(null)
+      setLoadedConversationId(conversationId)
+      setMessage('Conversation viewer')
+    } catch (error) {
+      if ((error as RequestError).status === 401) clearAuthentication()
+      setMessage(error instanceof Error ? error.message : 'Unable to load conversation')
+    }
+  }, [conversationId, authUser, clearAuthentication])
 
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get('token')
@@ -193,20 +254,32 @@ function Studio() {
       })
       .finally(() => setAuthReady(true))
   }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    if (!authReady) return
+    if (canvasMode === 'conversation') void loadConversation()
+    else void load()
+  }, [authReady, canvasMode, load, loadConversation])
+  useEffect(() => {
+    if (!authReady) return
+    request<{ conversations?: ConversationSummary[] }>('/api/conversations')
+      .then(response => setConversations(response.conversations || []))
+      .catch(() => setConversations([]))
+  }, [authReady])
   useEffect(() => {
     const saved = readLayout(activeWorkflowId)
     if (instance && saved?.viewport) instance.setViewport(saved.viewport)
   }, [instance, activeWorkflowId])
 
   const saveLayout = useCallback((nextNodes = nodes) => {
-    if (!nextNodes.length || loadedWorkflowId !== activeWorkflowId) return
+    const isDesign = canvasMode === 'design' && loadedWorkflowId === activeWorkflowId
+    const isConversation = canvasMode === 'conversation' && loadedConversationId === conversationId
+    if (!nextNodes.length || (!isDesign && !isConversation)) return
     const value: Layout = {
       nodes: Object.fromEntries(nextNodes.map(node => [node.id, node.position])),
       viewport: instance?.getViewport(),
     }
-    localStorage.setItem(layoutKey(activeWorkflowId), JSON.stringify(value))
-  }, [instance, nodes, activeWorkflowId, loadedWorkflowId])
+    localStorage.setItem(layoutKey(isDesign ? 'workflow' : 'conversation', isDesign ? activeWorkflowId : conversationId, authUser), JSON.stringify(value))
+  }, [instance, nodes, activeWorkflowId, loadedWorkflowId, canvasMode, loadedConversationId, conversationId, authUser])
   const mutate = async (path: string, body: unknown, method = 'POST') => {
     try {
       const result = await request<{ version?: number }>(path, { method, body: JSON.stringify(body) })
@@ -226,6 +299,10 @@ function Studio() {
     setEdges(current => applyEdgeChanges(changes.filter(change => change.type !== 'remove'), current))
   }, [])
   const onConnect = useCallback((connection: Connection) => {
+    if (canvasMode === 'conversation') {
+      setMessage('Conversation viewer is read-only')
+      return
+    }
     if (!authReady) {
       setMessage('Waiting for authentication')
       return
@@ -239,7 +316,7 @@ function Studio() {
       is_default: true,
       metadata: {},
     })
-  }, [authReady, designerId, activeWorkflowId])
+  }, [authReady, designerId, activeWorkflowId, canvasMode])
   const onNodeDragStop = useCallback((_: unknown, node: WorkflowNode) => {
     saveLayout(nodes.map(current => current.id === node.id ? { ...current, position: node.position } : current))
   }, [nodes, saveLayout])
@@ -287,10 +364,53 @@ function Studio() {
 
   return <main className="shell">
     <header><div><div className="eyebrow">Kogwistar / graph-native design</div><h1>Workflow Studio</h1><p className="lede">Compose ordinary nodes, route with predicates, and keep reversible design history close to the graph.</p></div><div className="status"><span className="status-dot" />{message}{authUser ? <><span className="auth-identity">Signed in as {authUser.email || authUser.user_id || 'unknown'}{authRoleBadge}</span><button className="sign-out" onClick={signOut}>Sign out</button></> : authReady ? <a href={`${API_ROOT}/api/auth/login?return_to=${encodeURIComponent(window.location.href)}`}>Sign in</a> : <span>Checking sign-in</span>}</div></header>
-    <section className="toolbar"><input aria-label="Workflow ID" value={workflowId} onChange={event => { setWorkflowId(event.target.value); setLoadedWorkflowId(null); setViewStack([{ id: event.target.value, label: event.target.value }]) }} /><input aria-label="Run ID" placeholder="Optional run for selected routes" value={runId} onChange={event => setRunId(event.target.value)} /><input aria-label="Designer ID" value={designerId} onChange={event => setDesignerId(event.target.value)} /><button className="primary" onClick={load}>Load design</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/nodes`, { designer_id: designerId, label: 'New step', op: String(catalog.find(op => op.op === 'llm_call')?.op || catalog[0]?.op || 'noop'), metadata: {} })}>+ Node</button><button onClick={() => instance?.fitView({ padding: .2 })}>Fit</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/undo`, { designer_id: designerId })}>Undo</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/redo`, { designer_id: designerId })}>Redo</button></section>
+    <section className="toolbar">
+      <select aria-label="Canvas mode" value={canvasMode} onChange={event => {
+        const nextMode = event.target.value as CanvasMode
+        setCanvasMode(nextMode)
+        setSelected(null)
+        setLoadedConversationId(null)
+        setLoadedWorkflowId(null)
+        if (nextMode === 'conversation') {
+          setNodes([])
+          setEdges([])
+          setMessage(conversations.length ? 'Select a conversation' : 'No conversations available')
+        } else {
+          setLoadedWorkflowId(null)
+          setNodes([])
+          setEdges([])
+        }
+      }}>
+        <option value="design">Workflow design</option>
+        <option value="conversation" disabled={!conversations.length}>Conversation</option>
+      </select>
+      {canvasMode === 'design' && <input aria-label="Workflow ID" value={workflowId} onChange={event => { setWorkflowId(event.target.value); setLoadedWorkflowId(null); setViewStack([{ id: event.target.value, label: event.target.value }]) }} />}
+      {canvasMode === 'conversation' && <select aria-label="Conversation" value={conversationId} disabled={!conversations.length} onChange={event => { setConversationId(event.target.value); setLoadedConversationId(null); setNodes([]); setEdges([]); setSelected(null) }}><option value="">Select conversation</option>{conversations.map(item => <option key={String(item.id)} value={String(item.id)}>{String(item.id)} · {Number(item.turn_count || 0)} turns</option>)}</select>}
+      {canvasMode === 'design' && <><input aria-label="Run ID" placeholder="Optional run for selected routes" value={runId} onChange={event => setRunId(event.target.value)} /><input aria-label="Designer ID" value={designerId} onChange={event => setDesignerId(event.target.value)} /><button className="primary" onClick={load}>Load design</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/nodes`, { designer_id: designerId, label: 'New step', op: String(catalog.find(op => op.op === 'llm_call')?.op || catalog[0]?.op || 'noop'), metadata: {} })}>+ Node</button><button onClick={() => instance?.fitView({ padding: .2 })}>Fit</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/undo`, { designer_id: designerId })}>Undo</button><button disabled={!authReady} onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/redo`, { designer_id: designerId })}>Redo</button></>}
+      {canvasMode === 'conversation' && <button onClick={() => instance?.fitView({ padding: .2 })}>Fit</button>}
+    </section>
     <nav className="breadcrumbs" aria-label="Workflow breadcrumbs">{viewStack.map((view, index) => <span key={view.id}>{index > 0 && <span className="crumb-separator">›</span>}<button className={index === viewStack.length - 1 ? 'current' : ''} onClick={() => { setViewStack(stack => stack.slice(0, index + 1)); setSelected(null) }}>{view.label}</button></span>)}</nav>
-    <section className="workspace"><div className="canvas card"><ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onNodeClick={(_, node) => setSelected({ type: 'node', id: node.id })} onEdgeClick={(_, edge) => setSelected({ type: 'edge', id: edge.id })} onPaneClick={() => setSelected(null)} onNodeDragStop={onNodeDragStop} onMoveEnd={() => saveLayout()} onInit={flow => { setInstance(flow); const saved = readLayout(activeWorkflowId); if (saved?.viewport) flow.setViewport(saved.viewport) }} fitView={false}><Background color="#c8d8cf" gap={24} /><Controls /><MiniMap nodeColor={node => { const metadata = (node.data as NodeData | undefined)?.metadata; return metadata?.wf_terminal ? '#efbd59' : metadata?.wf_start ? '#b7e4cc' : '#fff' }} /></ReactFlow><div className="canvas-note">scroll zoom · drag canvas to pan · drag nodes to save layout</div></div>
-      <aside className="card inspector"><h2>Design signals</h2><p className="subtle">{nodes.length} nodes · {edges.length} edges · {terminalCount} terminals · {routedCount} routed</p><div className="chips"><span>start</span><span>terminal</span><span>predicate</span>{nodes.some(node => node.data.metadata?.wf_mode === 'goal') && <span className="goal">goal profile</span>}</div><hr />{selectedNode ? <><h2>Node</h2><p className="mono">{selectedNode.id}</p>{childReference && <button className="primary" onClick={openChild}>Open subworkflow · {childReference}</button>}{unresolvedRuntimeChild && <p className="subtle">Runtime child unresolved until wf_invoked provenance is available.</p>}<label>Label<input id="node-label" defaultValue={selectedNode.data.label} /></label><label>Resolver op<input id="node-op" list="ops" defaultValue={String(selectedNode.data.metadata?.wf_op || 'noop')} /></label><div className="split"><label>Start<select id="node-start" defaultValue={String(Boolean(selectedNode.data.metadata?.wf_start))}><option value="false">no</option><option value="true">yes</option></select></label><label>Terminal<select id="node-terminal" defaultValue={String(Boolean(selectedNode.data.metadata?.wf_terminal))}><option value="false">no</option><option value="true">yes</option></select></label></div><label>Metadata JSON<textarea id="node-meta" defaultValue={JSON.stringify(selectedNode.data.metadata || {}, null, 2)} /></label><div className="actions"><button disabled={!authReady} className="primary" onClick={() => saveNode(selectedNode)}>Save node</button><button disabled={!authReady} className="danger" onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/nodes/${encodeURIComponent(selectedNode.id)}`, { designer_id: designerId }, 'DELETE')}>Delete</button></div></> : selectedEdge ? <><h2>Edge</h2><p className="mono">{selectedEdge.source} -&gt; {selectedEdge.target}</p><label>Route metadata<input id="edge-predicate" defaultValue={String(selectedEdge.label || '')} /></label><div className="actions"><button disabled={!authReady} className="primary" onClick={() => saveEdge(selectedEdge)}>Save edge</button><button disabled={!authReady} className="danger" onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/edges/${encodeURIComponent(selectedEdge.id)}`, { designer_id: designerId }, 'DELETE')}>Delete</button></div></> : <><h2>Inspector</h2><p className="subtle">Select node/edge to edit graph semantics. Connect handles to create routing edges.</p></>}</aside></section>
+    <section className="workspace"><div className="canvas card"><ReactFlow nodes={nodes} edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} onNodeClick={(_, node) => setSelected({ type: 'node', id: node.id })} onEdgeClick={(_, edge) => setSelected({ type: 'edge', id: edge.id })} onPaneClick={() => setSelected(null)} onNodeDragStop={onNodeDragStop} onMoveEnd={() => saveLayout()} onInit={flow => { setInstance(flow); const saved = readLayout(layoutKey(canvasMode === 'design' ? 'workflow' : 'conversation', canvasMode === 'design' ? activeWorkflowId : conversationId, authUser)); if (saved?.viewport) flow.setViewport(saved.viewport) }} nodesConnectable={canvasMode === 'design'} deleteKeyCode={canvasMode === 'design' ? ['Delete', 'Backspace'] : null} fitView={false}><Background color="#c8d8cf" gap={24} /><Controls /><MiniMap nodeColor={node => { const metadata = (node.data as NodeData | undefined)?.metadata; if (canvasMode === 'conversation') return metadata?.role === 'assistant' ? '#fff' : metadata?.role === 'system' ? '#efbd59' : '#b7e4cc'; return metadata?.wf_terminal ? '#efbd59' : metadata?.wf_start ? '#b7e4cc' : '#fff' }} /></ReactFlow><div className="canvas-note">{canvasMode === 'design' ? 'scroll zoom · drag canvas to pan · drag nodes to save layout' : 'read-only semantics · scroll zoom · drag canvas to pan · drag nodes to save your view'}</div></div>
+      <aside className="card inspector">
+        {canvasMode === 'conversation' ? (
+          <>
+            <h2>Conversation viewer</h2>
+            <p className="subtle">{nodes.length} turns · read-only · your node placement is local</p>
+            {selectedNode ? (
+              <>
+                <h3>Turn</h3><p className="mono">{selectedNode.id}</p>
+                <div className="turn-content">{String(selectedNode.data.metadata?.content || selectedNode.data.label)}</div>
+                <p className="subtle">Role: {String(selectedNode.data.metadata?.role || 'unknown')} · index: {String(selectedNode.data.metadata?.turn_index || 0)}</p>
+              </>
+            ) : <p className="subtle">Select a turn to read its content.</p>}
+          </>
+        ) : (
+          <>
+            <h2>Design signals</h2><p className="subtle">{nodes.length} nodes · {edges.length} edges · {terminalCount} terminals · {routedCount} routed</p><div className="chips"><span>start</span><span>terminal</span><span>predicate</span>{nodes.some(node => node.data.metadata?.wf_mode === 'goal') && <span className="goal">goal profile</span>}</div><hr />{selectedNode ? <><h2>Node</h2><p className="mono">{selectedNode.id}</p>{childReference && <button className="primary" onClick={openChild}>Open subworkflow · {childReference}</button>}{unresolvedRuntimeChild && <p className="subtle">Runtime child unresolved until wf_invoked provenance is available.</p>}<label>Label<input id="node-label" defaultValue={selectedNode.data.label} /></label><label>Resolver op<input id="node-op" list="ops" defaultValue={String(selectedNode.data.metadata?.wf_op || 'noop')} /></label><div className="split"><label>Start<select id="node-start" defaultValue={String(Boolean(selectedNode.data.metadata?.wf_start))}><option value="false">no</option><option value="true">yes</option></select></label><label>Terminal<select id="node-terminal" defaultValue={String(Boolean(selectedNode.data.metadata?.wf_terminal))}><option value="false">no</option><option value="true">yes</option></select></label></div><label>Metadata JSON<textarea id="node-meta" defaultValue={JSON.stringify(selectedNode.data.metadata || {}, null, 2)} /></label><div className="actions"><button disabled={!authReady} className="primary" onClick={() => saveNode(selectedNode)}>Save node</button><button disabled={!authReady} className="danger" onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/nodes/${encodeURIComponent(selectedNode.id)}`, { designer_id: designerId }, 'DELETE')}>Delete</button></div></> : selectedEdge ? <><h2>Edge</h2><p className="mono">{selectedEdge.source} -&gt; {selectedEdge.target}</p><label>Route metadata<input id="edge-predicate" defaultValue={String(selectedEdge.label || '')} /></label><div className="actions"><button disabled={!authReady} className="primary" onClick={() => saveEdge(selectedEdge)}>Save edge</button><button disabled={!authReady} className="danger" onClick={() => mutate(`/api/workflow/design/${encodeURIComponent(activeWorkflowId)}/edges/${encodeURIComponent(selectedEdge.id)}`, { designer_id: designerId }, 'DELETE')}>Delete</button></div></> : <><h2>Inspector</h2><p className="subtle">Select node/edge to edit graph semantics. Connect handles to create routing edges.</p></>}
+          </>
+        )}
+      </aside>
+    </section>
     <datalist id="ops">{catalog.map(op => <option key={String(op.op)} value={String(op.op)}>{String(op.label || op.op)}</option>)}</datalist>
   </main>
 }
