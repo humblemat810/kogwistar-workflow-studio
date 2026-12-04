@@ -58,7 +58,7 @@ test.beforeEach(async ({ page }) => {
     if (url.pathname.endsWith('/catalog/ops')) return route.fulfill({ json: [{ op: 'noop', label: 'No-op' }] })
     if (url.pathname.endsWith('/history')) return route.fulfill({ json: { can_undo: true, can_redo: false } })
     if (url.pathname.endsWith('/runs/run-42/events')) return route.fulfill({ json: [{ type: 'edge_selected', edge_id: 'route-true' }] })
-    if (url.pathname.endsWith('/me')) return route.fulfill({ json: { email: 'designer@example.test' } })
+    if (url.pathname.endsWith('/me')) return route.fulfill({ json: { email: 'designer@example.test', role: 'rw', ns: ['workflow'] } })
     if (request.method() === 'POST' || request.method() === 'DELETE') return route.fulfill({ json: { version: 8 } })
     return route.fulfill({ status: 404, json: { detail: 'mock route missing' } })
   })
@@ -75,13 +75,14 @@ test('loads graph, edits selection, persists layout, and restores viewport', asy
 
   const node = page.locator('.react-flow__node').first()
   await node.dragTo(page.locator('.react-flow__pane'), { targetPosition: { x: 520, y: 260 } })
-  const saved = await page.evaluate(() => localStorage.getItem('kogwistar.workflow.layout.demo.goal-loop'))
+  const saved = await page.evaluate(() => localStorage.getItem('kogwistar.workflow.layout.designer@example.test.demo.goal-loop'))
   expect(saved).toContain('observe')
   expect(saved).toContain('viewport')
 
   await page.getByRole('button', { name: 'zoom in' }).click()
   await page.getByRole('button', { name: 'zoom out' }).click()
   await page.getByRole('button', { name: 'fit view' }).click()
+  await page.waitForTimeout(100)
   const savedAfterViewportChange = await page.evaluate(() => localStorage.getItem('kogwistar.workflow.layout.demo.goal-loop'))
   await page.reload()
   await expect(page.locator('.react-flow__node')).toHaveCount(3)
@@ -209,4 +210,53 @@ test('enforces maximum nested subworkflow canvas depth', async ({ page }) => {
   await page.locator('.react-flow__node').first().click()
   await page.getByRole('button', { name: /Open subworkflow/ }).click()
   await expect(page.locator('.status')).toContainText('depth limit reached')
+})
+
+test('shows the signed-in identity, role badge, and sign-out control', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('heading', { name: 'Workflow Studio' }).waitFor()
+
+  const identity = page.locator('.auth-identity')
+  await expect(identity).toContainText('Signed in as designer@example.test')
+  await expect(identity.locator('.auth-role')).toHaveText('rw')
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+})
+
+test('signs out, clears the session token, and restores sign-in', async ({ page }) => {
+  const logoutRequests: string[] = []
+  page.on('request', request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/auth/logout') {
+      logoutRequests.push(request.url())
+    }
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+
+  await expect(page.locator('.auth-identity')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('kogwistar_access_token'))).toBeNull()
+  expect(logoutRequests).toHaveLength(1)
+})
+
+test('shows sign-in when the current session is unauthenticated', async ({ page }) => {
+  await page.route('**/api/auth/me', route => route.fulfill({ status: 401, json: { detail: 'Sign in required' } }))
+
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Sign in' }).waitFor()
+
+  await expect(page.locator('.auth-identity')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0)
+})
+
+test('renders edge labels at a readable size', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.react-flow__edge-text').first().waitFor()
+
+  const fontSize = await page.locator('.react-flow__edge-text').first().evaluate(
+    element => Number.parseFloat(getComputedStyle(element).fontSize),
+  )
+  expect(fontSize).toBeGreaterThanOrEqual(13)
 })

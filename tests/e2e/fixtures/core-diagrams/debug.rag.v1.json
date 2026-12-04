@@ -1,0 +1,377 @@
+{
+  "current_version": 1,
+  "nodes": [
+    {
+      "id": "wf:debug.rag.v1:start",
+      "label": "Start",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "start",
+        "wf_start": true,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 100
+    },
+    {
+      "id": "wf:debug.rag.v1:prepare",
+      "label": "Prepare",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "aa_prepare",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 100
+    },
+    {
+      "id": "wf:debug.rag.v1:view",
+      "label": "Get view + question",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "aa_get_view_and_question",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 560,
+      "y": 100
+    },
+    {
+      "id": "wf:debug.rag.v1:retrieve",
+      "label": "Retrieve candidates",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "aa_retrieve_candidates",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 780,
+      "y": 100
+    },
+    {
+      "id": "wf:debug.rag.v1:select",
+      "label": "Select top candidates",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "aa_debug_select_top_candidates",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 250
+    },
+    {
+      "id": "wf:debug.rag.v1:project",
+      "label": "Project pointers",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "aa_project_pointers",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 250
+    },
+    {
+      "id": "wf:debug.rag.v1:answer",
+      "label": "Build debug answer",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "aa_debug_answer_from_nodes",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 560,
+      "y": 250
+    },
+    {
+      "id": "wf:debug.rag.v1:persist",
+      "label": "Persist assistant + link run",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "aa_persist_response",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 780,
+      "y": 250
+    },
+    {
+      "id": "wf:debug.rag.v1:link_asst",
+      "label": "Link assistant turn",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "link_assistant_turn",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 400
+    },
+    {
+      "id": "wf:debug.rag.v1:end",
+      "label": "End",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "debug.rag.v1",
+        "wf_op": "end",
+        "wf_start": false,
+        "wf_terminal": true,
+        "wf_fanout": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 400
+    }
+  ],
+  "edges": [
+    {
+      "id": "wf:debug.rag.v1:e1",
+      "source_ids": [
+        "wf:debug.rag.v1:start"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:prepare"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:debug.rag.v1:e2",
+      "source_ids": [
+        "wf:debug.rag.v1:prepare"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:view"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:debug.rag.v1:e3",
+      "source_ids": [
+        "wf:debug.rag.v1:view"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:retrieve"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:debug.rag.v1:e4",
+      "source_ids": [
+        "wf:debug.rag.v1:retrieve"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:select"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:debug.rag.v1:e5",
+      "source_ids": [
+        "wf:debug.rag.v1:select"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:project"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:debug.rag.v1:e6",
+      "source_ids": [
+        "wf:debug.rag.v1:project"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:answer"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:debug.rag.v1:e7",
+      "source_ids": [
+        "wf:debug.rag.v1:answer"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:persist"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:debug.rag.v1:e8",
+      "source_ids": [
+        "wf:debug.rag.v1:persist"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:link_asst"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:debug.rag.v1:e9",
+      "source_ids": [
+        "wf:debug.rag.v1:link_asst"
+      ],
+      "target_ids": [
+        "wf:debug.rag.v1:end"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "debug.rag.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_edge_kind": "wf_next",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "current_version": 1,
+  "nodes": [
+    {
+      "id": "wf:agent.goal.v1:observe",
+      "label": "Observe",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.goal.v1",
+        "wf_op": "agent.observe",
+        "wf_start": true,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0,
+        "wf_mode": "goal",
+        "wf_agent_contract_version": "v1"
+      },
+      "x": 120,
+      "y": 100
+    },
+    {
+      "id": "wf:agent.goal.v1:decide",
+      "label": "Decide",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.goal.v1",
+        "wf_op": "agent.decide",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 340,
+      "y": 100
+    },
+    {
+      "id": "wf:agent.goal.v1:act",
+      "label": "Act",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.goal.v1",
+        "wf_op": "agent.act",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 560,
+      "y": 100
+    },
+    {
+      "id": "wf:agent.goal.v1:check",
+      "label": "Check",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.goal.v1",
+        "wf_op": "agent.check",
+        "wf_start": false,
+        "wf_terminal": false,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 780,
+      "y": 100
+    },
+    {
+      "id": "wf:agent.goal.v1:done",
+      "label": "Done",
+      "metadata": {
+        "entity_type": "workflow_node",
+        "workflow_id": "agent.goal.v1",
+        "wf_op": "agent.done",
+        "wf_start": false,
+        "wf_terminal": true,
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null,
+        "wf_fanout": false,
+        "wf_join": false,
+        "level_from_root": 0
+      },
+      "x": 120,
+      "y": 250
+    }
+  ],
+  "edges": [
+    {
+      "id": "wf:agent.goal.v1:observe->wf:agent.goal.v1:decide",
+      "source_ids": [
+        "wf:agent.goal.v1:observe"
+      ],
+      "target_ids": [
+        "wf:agent.goal.v1:decide"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.goal.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.goal.v1:decide->wf:agent.goal.v1:act",
+      "source_ids": [
+        "wf:agent.goal.v1:decide"
+      ],
+      "target_ids": [
+        "wf:agent.goal.v1:act"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.goal.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.goal.v1:act->wf:agent.goal.v1:check",
+      "source_ids": [
+        "wf:agent.goal.v1:act"
+      ],
+      "target_ids": [
+        "wf:agent.goal.v1:check"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.goal.v1",
+        "wf_predicate": null,
+        "wf_priority": 100,
+        "wf_is_default": true,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.goal.v1:check->wf:agent.goal.v1:done",
+      "source_ids": [
+        "wf:agent.goal.v1:check"
+      ],
+      "target_ids": [
+        "wf:agent.goal.v1:done"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.goal.v1",
+        "wf_predicate": "goal_satisfied",
+        "wf_priority": 100,
+        "wf_is_default": false,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    },
+    {
+      "id": "wf:agent.goal.v1:check->wf:agent.goal.v1:observe",
+      "source_ids": [
+        "wf:agent.goal.v1:check"
+      ],
+      "target_ids": [
+        "wf:agent.goal.v1:observe"
+      ],
+      "metadata": {
+        "entity_type": "workflow_edge",
+        "workflow_id": "agent.goal.v1",
+        "wf_predicate": "goal_not_satisfied",
+        "wf_priority": 100,
+        "wf_is_default": false,
+        "wf_multiplicity": "one",
+        "wf_version": "v1",
+        "lifecycle_status": "active",
+        "redirect_to_id": null
+      }
+    }
+  ]
+}
